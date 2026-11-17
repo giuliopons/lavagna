@@ -29,8 +29,6 @@ button, input { font: inherit; }
 }
 #board.tool-er { cursor: none; }
 #board.tool-tx { cursor: text; }
-#board.hand { cursor: grab; }
-#board.panning { cursor: grabbing; }
 
 #dots {
   position: absolute; inset: -240px; pointer-events: none; will-change: transform;
@@ -88,6 +86,10 @@ button, input { font: inherit; }
 #selRotate.below { cursor: var(--rotate-below); }
 #board.rotating, #board.rotating * { cursor: var(--rotate-right) !important; }
 #board.rotating.below, #board.rotating.below * { cursor: var(--rotate-below) !important; }
+/* Con la barra spaziatrice (o trascinando il foglio) la mano vince sul cursore dello strumento,
+   anche sopra il riquadro della selezione e le sue maniglie */
+#board.hand, #board.hand * { cursor: grab; }
+#board.panning, #board.panning * { cursor: grabbing; }
 
 #hint {
   position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%);
