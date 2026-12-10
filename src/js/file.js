@@ -182,11 +182,21 @@ async function openAny(file) {
 
 // fromFolder: il file viene dalla cartella dei disegni, quindi Ctrl+S lo riscrive lì
 export async function loadFile(file, fromFolder = false) {
-  let list, savedPan, name;
+  let data;
+  try { data = JSON.parse(await file.text()); } catch { data = null; }
+  if (!await loadDoc(data, baseName(file.name) || data?.name, fromFolder ? file.name : null)) {
+    toast('Questo file non è una lavagna salvata.');
+    return false;
+  }
+  return true;
+}
+
+/* Un disegno già letto come JSON prende il posto del foglio: da un file o da un link condiviso.
+   folderFile: il nome nella cartella dei disegni, se viene da lì. Restituisce false se non è una lavagna */
+export async function loadDoc(data, name, folderFile = null) {
+  let list, savedPan;
   try {
-    const data = JSON.parse(await file.text());
-    if (data.app !== FILE_APP || !Array.isArray(data.ops)) throw new Error('formato');
-    name = baseName(file.name) || data.name;
+    if (data?.app !== FILE_APP || !Array.isArray(data.ops)) throw new Error('formato');
     savedPan = { x: +data.pan?.x || 0, y: +data.pan?.y || 0, z: +data.zoom || 1 };
     list = await Promise.all(data.ops.map(async o => {
       const op = { ...o, hidden: false };
@@ -201,7 +211,6 @@ export async function loadFile(file, fromFolder = false) {
       return op;
     }));
   } catch {
-    toast('Questo file non è una lavagna salvata.');
     return false;
   }
   clearSel();
@@ -211,9 +220,9 @@ export async function loadFile(file, fromFolder = false) {
   setName(name);
   setView(savedPan.x, savedPan.y, savedPan.z);
   afterChange();
-  S.folderFile = fromFolder ? file.name : null;
-  S.dirty = !fromFolder;
-  toast('Aperto ' + baseName(file.name) + '.');
+  S.folderFile = folderFile;
+  S.dirty = !folderFile;
+  toast('Aperto ' + S.name + '.');
   return true;
 }
 

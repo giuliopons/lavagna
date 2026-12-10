@@ -15,7 +15,8 @@ const walk = dir => readdirSync(dir).flatMap(n => {
   const p = join(dir, n);
   return statSync(p).isDirectory() ? walk(p) : [p];
 });
-const files = walk(DIST).map(p => relative(DIST, p).split(sep).join('/')).sort();
+// api/ (share.php) gira sul server: il service worker non la scarica e non la tiene in cache
+const files = walk(DIST).map(p => relative(DIST, p).split(sep).join('/')).filter(f => !f.startsWith('api/')).sort();
 const hash = createHash('sha256');
 for (const f of files) hash.update(f).update(readFileSync(join(DIST, f)));
 const sw = readFileSync('scripts/templates/sw.js', 'utf8')

@@ -172,6 +172,13 @@ button, input { font: inherit; }
   border: 1px solid var(--tray-line); background: var(--tray-raised); color: var(--tray-text); outline: none;
 }
 #sheetName:focus { border-color: var(--focus); }
+/* Condivisione: durata e indirizzo del servizio */
+.opt-label { display: block; margin-top: 10px; color: var(--tray-muted); font-size: .8125rem; }
+.opt-field { box-sizing: border-box; width: 100%; margin: 4px 0 0; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--tray-line); background: var(--tray-raised); color: var(--tray-text); outline: none; font: inherit; font-size: .8125rem; }
+.opt-field:focus { border-color: var(--focus); }
+.opt select { font: inherit; font-size: .8125rem; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--tray-line); background: var(--tray-raised); color: var(--tray-text); cursor: pointer; }
+.opt select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+#share:disabled { opacity: .5; cursor: progress; }
 .opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .opt label { cursor: pointer; }
 .opt-note { margin: 2px 0 14px; color: var(--tray-muted); font-size: .8125rem; }

@@ -23,7 +23,8 @@ self.addEventListener('activate', e => {
 // Una richiesta di navigazione non accetta opzioni: si rifà dall'indirizzo
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  // api/ (condivisione) va sempre in rete: i disegni condivisi scadono e non vanno in cache
+  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.includes('/api/')) return;
   const fresh = url.pathname.includes('/assets/') ? e.request : new Request(url.href, { cache: 'no-cache', credentials: 'same-origin' });
   e.respondWith(
     fetch(fresh)

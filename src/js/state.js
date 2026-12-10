@@ -33,6 +33,10 @@ S.showDots = prefs.dots !== false;  // griglia di puntini sullo sfondo
 
 S.dashSpeed = Number.isFinite(prefs.dashSpeed) ? prefs.dashSpeed : 0;  // velocità dei trattini: 2^dashSpeed volte la normale
 
+S.shareUrl = typeof prefs.shareUrl === 'string' ? prefs.shareUrl : '';  // indirizzo dell'endpoint di condivisione; vuoto: quello di default
+
+S.shareTtl = ['1h', '1d', '7d'].includes(prefs.shareTtl) ? prefs.shareTtl : '1d';  // quanto resta sul server un disegno condiviso
+
 S.ops = [];  // tutto ciò che è sul foglio, in ordine
 
 S.folder = null;      // cartella dei disegni: { handle, ok }, ok = permesso concesso
@@ -73,7 +77,7 @@ function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { r
 
 export function savePrefs() {
   try {
-    const o = { tool: S.tool, lowLatency: S.lowLatency, dots: S.showDots, dashSpeed: S.dashSpeed };
+    const o = { tool: S.tool, lowLatency: S.lowLatency, dots: S.showDots, dashSpeed: S.dashSpeed, shareUrl: S.shareUrl, shareTtl: S.shareTtl };
     for (const k in tools) o[k] = { c: tools[k].c, s: tools[k].s };
     localStorage.setItem('lavagna-prefs', JSON.stringify(o));
   } catch {}

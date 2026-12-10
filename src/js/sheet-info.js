@@ -2,8 +2,10 @@
 
 import { $, board, dots } from './dom.js';
 import { plainOp } from './file.js';
+import { SHARE_TTLS, defaultEndpoint } from './share.js';
 import { S, savePrefs } from './state.js';
 import { scheduleSave } from './storage.js';
+import { toast } from './toast.js';
 
 const APP_TITLE = 'Lavagna a mano libera';
 
@@ -147,6 +149,23 @@ export function initSheetInfo() {
     dots.hidden = !S.showDots;
     savePrefs();
   });
+  // condivisione: durata dei link e indirizzo del servizio, nelle preferenze
+  const ttl = $('shareTtl');
+  for (const [k, label] of Object.entries(SHARE_TTLS)) ttl.add(new Option(label, k, false, k === S.shareTtl));
+  ttl.addEventListener('change', () => { S.shareTtl = ttl.value; savePrefs(); });
+  const url = $('shareUrl');
+  url.value = S.shareUrl;
+  url.placeholder = defaultEndpoint();
+  url.addEventListener('change', () => {
+    const v = url.value.trim();
+    url.value = v;
+    if (v && !/^https?:\/\/[^/\s]+/i.test(v)) { toast('L\'indirizzo del servizio deve iniziare con https://'); return; }
+    S.shareUrl = v;
+    savePrefs();
+  });
+  url.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); url.blur(); }
+  });
   const inp = $('sheetName');
   inp.addEventListener('input', () => {
     const v = inp.value.trim();
@@ -160,7 +179,7 @@ export function initSheetInfo() {
     if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); inp.blur(); }
   });
   // tornando a disegnare il campo lascia la tastiera alle scorciatoie
-  board.addEventListener('pointerdown', () => { if (document.activeElement === inp) inp.blur(); }, true);
+  board.addEventListener('pointerdown', () => { if (document.activeElement === inp || document.activeElement === url) document.activeElement.blur(); }, true);
   $('info').addEventListener('click', () => togglePanel());
   $('panelClose').addEventListener('click', () => togglePanel(false));
 }

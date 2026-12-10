@@ -12,6 +12,7 @@ import { initKeyboard } from './keyboard.js';
 import { ensureStep, hits, initLayers, paint, repaintAll, scheduleEnsure, sizeTmp } from './layers.js';
 import { makeInk, sizeLive } from './live.js';
 import { S, T, pan } from './state.js';
+import { initShare, openShared } from './share.js';
 import { initSheetInfo, setName } from './sheet-info.js';
 import { restore, save } from './storage.js';
 import { styleEditor } from './text-editor.js';
@@ -49,6 +50,7 @@ initDashAnim();
 initViewModes();
 initKeyboard();
 initSheetInfo();
+initShare();
 initGallery();
 
 window.addEventListener('resize', onResize);
@@ -73,7 +75,8 @@ setName('');
 
 if (!document.fullscreenEnabled) fullBtn.hidden = true;
 
-restore();
+// un link condiviso si apre dopo il salvataggio automatico, che altrimenti lo sovrascriverebbe
+restore().then(openShared);
 
 restoreFolder().then(syncFolderUI);
 

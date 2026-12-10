@@ -19,7 +19,7 @@ Se il browser di Playwright è già installato altrove: `PW_CHROMIUM=/percorso/c
 
 ## Cosa genera la build
 
-La build scrive in `dist`, che è nel repository: dopo ogni modifica al codice rilancia `npm run build` e includi `dist` nel commit. Contiene la lavagna da caricare sul sito: `index.html`, `assets/` (JS, CSS e font separati), icone, manifest e `sw.js`. La versione del service worker si calcola dai file.
+La build scrive in `dist`, che è nel repository. `public/api/share.php` finisce in `dist/api/`: il service worker lo esclude dalla cache e non lo intercetta. dopo ogni modifica al codice rilancia `npm run build` e includi `dist` nel commit. Contiene la lavagna da caricare sul sito: `index.html`, `assets/` (JS, CSS e font separati), icone, manifest e `sw.js`. La versione del service worker si calcola dai file.
 
 La stessa cartella si apre anche dal disco con doppio clic: per questo lo script è classico (`defer`, formato `iife`) e i tag non hanno `crossorigin`. Da disco i moduli ES e le richieste CORS sono bloccati. Da disco il service worker non parte e il salvataggio automatico è separato da quello del sito.
 
@@ -54,6 +54,7 @@ La versione nel pannello delle impostazioni viene da `version` in `package.json`
 | `folder.js` | Cartella dei disegni (File System Access): permessi, elenco, scrittura, rinomina, duplica, cestino `Eliminati`, anteprime dai primi KB |
 | `gallery.js` | Schermata "I miei disegni" e voce "Cartella dei disegni" nel pannello |
 | `preview.js` | Anteprima del foglio (360×225, WebP) per la galleria |
+| `share.js` | Condividi: manda il foglio all'endpoint (`S.shareUrl` o `api/share.php` accanto alla pagina) con la durata `S.shareTtl`, mostra il link; `openShared` apre un link `?s=<id>` dopo `restore` |
 | `dialog.js` | Finestra di domanda (`ask`) con pulsanti e campo di testo |
 | `tray.js` | Vassoio: strumenti, colori, spessore; interruttore della bassa latenza |
 | `view-modes.js` | Schermo intero e vista pulita |
@@ -76,6 +77,7 @@ La versione nel pannello delle impostazioni viene da `version` in `package.json`
 - **Righe sulla griglia:** con Maiusc e `S.showDots` il tratto di penna o evidenziatore diventa una riga tra due puntini (`lineMove` in `input.js`); con Ctrl va da un puntino all'altro seguendo la mano (`gridMove` in `input.js`: ogni puntino è scritto due volte, così gli angoli restano netti). Il passo e l'aggancio vengono da `gridStep` e `snapGrid` in `view.js`. I puntini stanno a (k + 0,5) × `gridStep()`; il controllo sta nel gestore del movimento, non in `addPoint`. Anche la selezione trascinata con Ctrl si aggancia (`selDrag` in `selection.js`): la x e la y più piccole dei suoi punti (`snapRef`) cadono su un puntino.
 - **Fluidità del tratto:** nessun calcolo in più nel percorso di `addPoint`. Usa `getCoalescedEvents` e disegna solo il pezzo nuovo.
 - **Cartella dei disegni:** il riferimento alla cartella sta in IndexedDB, archivio `doc`, chiave `folder`; le anteprime in cache sotto `pv:<nome>`. Il database resta alla versione 1. `docBlob` scrive il campo `preview` per primo, così la galleria legge solo l'inizio del file; è facoltativo e non cambia `version`. `S.folderFile` è il file della cartella aperto, `S.dirty` si accende in `record` e `afterChange` e si spegne al salvataggio nella cartella. Con la galleria (`S.gallery`) o una domanda (`S.modal`) aperte le scorciatoie del foglio tacciono.
+- **Condivisione (`public/api/share.php`):** un solo file PHP, senza database. Si installa da solo in `api/data/` (con `.htaccess` che la chiude); la scadenza di un disegno è la data di modifica del suo file. Il server accetta un solo JSON della lavagna, lo controlla campo per campo (chiavi brevi, valori semplici, immagini vere) e lo riscrive: un nuovo campo di un oggetto con valori annidati va ammesso in `cleanOp`, altrimenti la condivisione lo rifiuta. Le impostazioni del server stanno in `api/share.config.php`. Il link porta solo `?s=<id>`: la lavagna scarica sempre dal proprio endpoint. `npm test` prova anche il PHP vero se `php` è nel PATH.
 - **Formato file e dati salvati:** i file `.json` già salvati devono continuare ad aprirsi. Non cambiare `app`, `lavagna-prefs` o il database IndexedDB `lavagna` senza una conversione.
 - **Lingua:** interfaccia, messaggi e commenti in italiano.
 

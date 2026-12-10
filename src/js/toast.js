@@ -11,3 +11,8 @@ export function toast(msg, ms = 3200) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; }, ms);
 }
+
+export function hideToast() {
+  clearTimeout(toastTimer);
+  $('toast').hidden = true;
+}
