@@ -1,13 +1,13 @@
 // Generato da scripts/build.mjs: la versione cambia da sola quando cambiano i file.
-const CACHE = 'lavagna-cb489c067422';
+const CACHE = 'lavagna-876f80a71553';
 const FILES = [
   "./",
   "assets/familjen-grotesk-latin-500-normal-BASv1Bog.woff2",
   "assets/familjen-grotesk-latin-600-normal-DR8FYmV8.woff2",
   "assets/familjen-grotesk-latin-ext-500-normal-C6C0U28C.woff2",
   "assets/familjen-grotesk-latin-ext-600-normal-K2kKrvU3.woff2",
-  "assets/index-DhkwiXsp.js",
-  "assets/style-D_UVQdj9.css",
+  "assets/index-BIdaEZWo.js",
+  "assets/style-C3geoZmh.css",
   "icons/apple-touch-icon.png",
   "icons/favicon.ico",
   "icons/favicon.svg",

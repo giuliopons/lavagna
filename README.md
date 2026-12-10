@@ -20,12 +20,14 @@ Se hai esportato i tuoi lavori dalla lavagna di Microsoft in formato PDF puoi an
 - **Testo** scritto da tastiera, da spostare e modificare.
 - **Immagini** incollate dagli appunti o aperte da file.
 - **Selezione** di uno o più oggetti, da spostare, ingrandire o rimpicciolire, ruotare, portare davanti o dietro, copiare, tagliare ed eliminare.
+- **Lavagna nera** per il foglio che scegli tu: il nero diventa bianco, l'evidenziatore resta leggibile, e il file si riapre nero.
+- **Annulla e ripeti** di ogni modifica, anche dopo aver pulito il foglio.
 - **Foglio infinito** con zoom (anche con due dita su telefono e tablet), schermo intero e vista pulita per gli screenshot.
 - **Salvataggio automatico** nel browser e **salvataggio su file** `.json`, con il nome che scegli tu.
 - **I miei disegni:** colleghi una cartella del tuo computer e la lavagna salva lì e mostra tutti i fogli con l'anteprima, con rinomina, duplica e cestino. I file restano sul tuo PC, non su un server.
 - **Condividi con un link** temporaneo (1 ora, 1 giorno o 7 giorni): chi lo apre riceve una copia del disegno. Il disegno sta sul tuo server, grazie a un piccolo file PHP che si installa da solo.
 - **Import dei PDF** esportati dalla lavagna Microsoft: tratti, testi e immagini tornano modificabili.
-- **Pannello delle impostazioni** con nome del file, bassa latenza, griglia di puntini e statistiche del foglio.
+- **Pannello delle impostazioni** con nome del file, bassa latenza, griglia di puntini, lavagna nera, condivisione e statistiche del foglio.
 - Funziona **senza internet**, anche aperta dal PC, e si può installare come app (PWA).
 
 <img width="1421" height="860" alt="{D4760024-4943-4711-A12C-68664CF80165}" src="https://github.com/user-attachments/assets/490471a8-c550-41e4-beaa-96f9a9d64386" />
@@ -88,6 +90,7 @@ Il pannello si apre con l'ingranaggio nel vassoio o con il tasto I, e si chiude 
 - il nome del file;
 - l'interruttore della **bassa latenza**: il tratto segue la penna più da vicino; spegnila se vedi sfarfallii;
 - l'interruttore della **griglia di puntini** sullo sfondo, che è solo a schermo e non finisce nei file;
+- l'interruttore della **lavagna nera**: vale solo per il foglio aperto e si salva nel suo file (anche nei link condivisi). Il nero della tavolozza si vede bianco e l'evidenziatore diventa un velo trasparente; spegnendola i tratti tornano neri, quindi non si perde nulla. Le immagini incollate non cambiano colore;
 - la durata dei **link condivisi** (1 ora, 1 giorno, 7 giorni) e l'indirizzo del **servizio di condivisione**: vuoto usa `api/share.php` accanto alla lavagna, o quello di barattalo.it se la lavagna è aperta dal disco;
 - le statistiche del foglio: oggetti, peso, punti, area usata, tempo di ridisegno.
 
@@ -95,9 +98,10 @@ Il pannello si apre con l'ingranaggio nel vassoio o con il tasto I, e si chiude 
 
 | Tasto | Azione |
 |---|---|
-| Ctrl+Z / Ctrl+Y | Annulla / Ripeti |
+| Ctrl+Z / Ctrl+Y (o Ctrl+Maiusc+Z) | Annulla / Ripeti |
 | Ctrl+C / Ctrl+X / Ctrl+V | Copia / Taglia / Incolla, anche le immagini |
 | Canc | Elimina la selezione |
+| Invio | Fissa l'immagine appena incollata (Esc o Canc la scartano) |
 | A | Avvia o ferma lo scorrimento delle linee tratteggiate |
 | PagSu / PagGiù | Porta la selezione davanti / dietro agli altri oggetti |
 | Ctrl+A | Seleziona tutto, con lo strumento selezione |

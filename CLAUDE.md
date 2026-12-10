@@ -58,7 +58,8 @@ La versione nel pannello delle impostazioni viene da `version` in `package.json`
 | `dialog.js` | Finestra di domanda (`ask`) con pulsanti e campo di testo |
 | `tray.js` | Vassoio: strumenti, colori, spessore; interruttore della bassa latenza |
 | `view-modes.js` | Schermo intero e vista pulita |
-| `sheet-info.js` | Pannello delle impostazioni (ingranaggio o tasto I): nome del file, titolo della pagina, bassa latenza, griglia di puntini (`S.showDots`, in `lavagna-prefs`), condivisione, statistiche in un blocco a scomparsa (`#statsBox`, chiuso all'apertura) |
+| `theme.js` | Lavagna nera del foglio corrente: `setDark` (classe `body.dark`, tavolozza, ridisegno) |
+| `sheet-info.js` | Pannello delle impostazioni (ingranaggio o tasto I): nome del file, titolo della pagina, bassa latenza, griglia di puntini (`S.showDots`, in `lavagna-prefs`), lavagna nera (`S.dark`, nel file), condivisione, statistiche in un blocco a scomparsa (`#statsBox`, chiuso all'apertura) |
 | `keyboard.js` | Scorciatoie |
 | `toast.js` | Messaggi brevi |
 | `debug.js` | Registro eventi sul tasto D, solo con `npm run dev` |
@@ -78,12 +79,13 @@ La versione nel pannello delle impostazioni viene da `version` in `package.json`
 - **Fluidità del tratto:** nessun calcolo in più nel percorso di `addPoint`. Usa `getCoalescedEvents` e disegna solo il pezzo nuovo.
 - **Cartella dei disegni:** il riferimento alla cartella sta in IndexedDB, archivio `doc`, chiave `folder`; le anteprime in cache sotto `pv:<nome>`. Il database resta alla versione 1. `docBlob` scrive il campo `preview` per primo, così la galleria legge solo l'inizio del file; è facoltativo e non cambia `version`. `S.folderFile` è il file della cartella aperto, `S.dirty` si accende in `record` e `afterChange` e si spegne al salvataggio nella cartella. Con la galleria (`S.gallery`) o una domanda (`S.modal`) aperte le scorciatoie del foglio tacciono.
 - **Condivisione (`public/api/share.php`):** un solo file PHP, senza database. Si installa da solo in `api/data/` (con `.htaccess` che la chiude); la scadenza di un disegno è la data di modifica del suo file. Il server accetta un solo JSON della lavagna, lo controlla campo per campo (chiavi brevi, valori semplici, immagini vere) e lo riscrive: un nuovo campo di un oggetto con valori annidati va ammesso in `cleanOp`, altrimenti la condivisione lo rifiuta. Le impostazioni del server stanno in `api/share.config.php`. Il link porta solo `?s=<id>`: la lavagna scarica sempre dal proprio endpoint. `npm test` prova anche il PHP vero se `php` è nel PATH.
+- **Lavagna nera (`S.dark`):** vale per il foglio, non per le preferenze: campo `dark: true` nel file, nel salvataggio automatico e in `share.php`, facoltativo e senza cambiare `version`. Nuovo foglio la spegne, Pulisci no, e non entra in Annulla. Il colore salvato non cambia: chi disegna o mostra un colore passa da `inkColor` (`state.js`), che sul nero mostra i neri (`INK[0]`, `#000000`) in `PAPER_INK`. L'evidenziatore e le forme con `mul` usano `hlBlend()`: multiply sul bianco; sul nero l'evidenziatore è un velo normale con opacità `HL_DARK_ALPHA` (in `paint` e come `opacity` di `#liveHl`), perché screen schiariva fino al bianco l'inchiostro sotto. La gomma non cambia: buca i tasselli e si vede il fondo. Il colore del fondo è `--paper` in `body.dark` e `DARK_PAPER` (anteprima).
 - **Formato file e dati salvati:** i file `.json` già salvati devono continuare ad aprirsi. Non cambiare `app`, `lavagna-prefs` o il database IndexedDB `lavagna` senza una conversione.
 - **Lingua:** interfaccia, messaggi e commenti in italiano.
 
 ## Limiti da ricordare
 
-- Il multiply funziona solo su carta bianca: la lavagna ha un solo aspetto, chiaro.
+- Il multiply funziona solo su carta bianca: sulla lavagna nera l'evidenziatore è un velo trasparente. Le forme importate con riempimento bianco e le immagini incollate non si invertono.
 - I gesti del mouse di Vivaldi intercettano il tasto destro. La pagina non può impedirlo: si risolve nelle impostazioni del browser o con la barra spaziatrice.
 - La rotella e lo scorrimento della penna Wacom (funzione "panoramica/scorrimento", che manda eventi `wheel`) fanno lo zoom attorno al puntatore (`wheelZoom` in `view.js`). Era stata tolta perché lenta: gli eventi arrivano a raffiche e ogni pausa faceva ripartire il ridisegno nitido. Ora il ridisegno parte 350 ms dopo l'ultimo evento e costa meno (foglio d'appoggio ridotto). Se torna lenta, alzare quell'attesa prima di toglierla.
 
