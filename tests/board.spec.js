@@ -119,6 +119,24 @@ test('testo: scrivere, trascinare, modificare, linguetta', async ({ page }) => {
   noErrors(errors);
 });
 
+test('testo più grande dello schermo: il foglio non scorre e il clic lo riapre', async ({ page }) => {
+  const errors = await openBoard(page);
+  const long = Array.from({ length: 40 }, (_, i) => `Riga ${i} ` + 'parola lunga '.repeat(12)).join('\n');
+  await page.keyboard.press('t');
+  await page.mouse.click(100, 100);
+  await page.keyboard.insertText(long);
+  const board = () => page.evaluate(() => { const b = document.getElementById('board'); return [b.scrollLeft, b.scrollTop]; });
+  expect(await board()).toEqual([0, 0]);
+  await page.keyboard.press('Control+Enter');
+  await page.waitForTimeout(50);
+  await page.mouse.click(300, 200);
+  await expect(page.locator('#editor')).toHaveValue(long.trimEnd());
+  const box = await page.locator('#editor').boundingBox();
+  expect(Math.round(box.x)).toBe(100);
+  expect(await board()).toEqual([0, 0]);
+  noErrors(errors);
+});
+
 test('immagine: incollare, spostare, ridimensionare, Canc', async ({ page }) => {
   const errors = await openBoard(page);
   await pasteImage(page, 400, 240);
