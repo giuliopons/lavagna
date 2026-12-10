@@ -194,6 +194,12 @@ button, input { font: inherit; }
 .opt input[type=checkbox]:checked { background: var(--focus); }
 .opt input[type=checkbox]:checked::before { transform: translateX(16px); background: var(--tray); }
 .opt input[type=checkbox]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* Statistiche a scomparsa: chiuse, il pannello non ha la barra di scorrimento */
+#statsBox { margin-top: 6px; border-top: 1px solid var(--tray-line); }
+#statsBox summary { padding: 10px 0 4px; color: var(--tray-muted); font-size: .8125rem; cursor: pointer; user-select: none; }
+#statsBox summary:hover { color: var(--tray-text); }
+#statsBox summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+#statsBox[open] summary { margin-bottom: 6px; }
 #stats { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 #stats th, #stats td { padding: 4px 0; text-align: left; font-weight: 500; }
 #stats thead th { color: var(--tray-muted); font-size: .75rem; border-bottom: 1px solid var(--tray-line); }

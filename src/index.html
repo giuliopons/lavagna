@@ -85,12 +85,15 @@
   <label class="opt-label" for="shareUrl">Servizio di condivisione</label>
   <input type="text" inputmode="url" id="shareUrl" class="opt-field" spellcheck="false" autocomplete="off" aria-describedby="shareNote">
   <p class="opt-note" id="shareNote">Il disegno resta sul server solo per il tempo scelto. Lascia vuoto per usare quello predefinito.</p>
+  <details id="statsBox">
+    <summary>Mostra statistiche</summary>
   <table id="stats">
     <thead><tr><th>Contenuto</th><th class="num">Quantità</th><th class="num">Peso</th><th class="num pct"></th></tr></thead>
     <tbody id="statsBody"></tbody>
     <tfoot><tr><th>Totale</th><td class="num" id="statsTotN"></td><td class="num" id="statsTotB"></td><td></td></tr></tfoot>
   </table>
   <dl id="statsFacts"></dl>
+  </details>
   <footer class="panel-foot">
     <span id="appVersion"></span>
     <a href="https://barattalo.it" target="_blank" rel="noopener">fatto da Giulio Pons con 🧠+ 💙</a>

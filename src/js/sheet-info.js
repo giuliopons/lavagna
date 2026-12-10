@@ -19,8 +19,8 @@ let tickTimer = 0;
 // e si aspetta un momento libero del browser
 const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 500 }) : f => setTimeout(f, 0);
 function tick() {
-  if (!isPanelOpen() || S.gest || document.hidden) return;
-  idle(() => { if (isPanelOpen() && !S.gest) updatePanel(); });
+  if (!statsOpen() || S.gest || document.hidden) return;
+  idle(() => { if (statsOpen() && !S.gest) updatePanel(); });
 }
 
 const z2 = n => String(n).padStart(2, '0');
@@ -46,18 +46,21 @@ export const fileName = () => fileNameOf(S.name);
 
 export const isPanelOpen = () => !$('panel').hidden;
 
+// le statistiche si calcolano solo con il blocco aperto
+const statsOpen = () => isPanelOpen() && $('statsBox').open;
+
 export function togglePanel(on = !isPanelOpen()) {
   $('panel').hidden = !on;
   $('info').setAttribute('aria-pressed', on);
   clearInterval(tickTimer);
   if (on) {
-    updatePanel();
+    if (statsOpen()) updatePanel();
     tickTimer = setInterval(tick, 1000);
   }
 }
 
 export function updatePanelSoon() {
-  if (!isPanelOpen()) return;
+  if (!statsOpen()) return;
   clearTimeout(updateTimer);
   updateTimer = setTimeout(updatePanel, 250);
 }
@@ -182,4 +185,5 @@ export function initSheetInfo() {
   board.addEventListener('pointerdown', () => { if (document.activeElement === inp || document.activeElement === url) document.activeElement.blur(); }, true);
   $('info').addEventListener('click', () => togglePanel());
   $('panelClose').addEventListener('click', () => togglePanel(false));
+  $('statsBox').addEventListener('toggle', () => { if (statsOpen()) updatePanel(); });
 }

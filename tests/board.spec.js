@@ -882,6 +882,11 @@ test('pannello del foglio: nome nel titolo e nel file, statistiche', async ({ pa
   await page.keyboard.press('i');
   await expect(page.locator('#panel')).toBeVisible();
   await expect(page.locator('#sheetName')).toHaveValue(/^Disegno /);
+  // le statistiche partono chiuse: il pannello non scorre
+  await expect(page.locator('#stats')).toBeHidden();
+  expect(await page.locator('#panel').evaluate(p => p.scrollHeight <= p.clientHeight)).toBe(true);
+  await page.click('#statsBox summary');
+  await expect(page.locator('#stats')).toBeVisible();
   const rows = page.locator('#statsBody tr');
   await expect(rows.nth(0).locator('td').first()).toHaveText('1');
   await expect(rows.nth(1).locator('td').first()).toHaveText('1');
@@ -927,6 +932,7 @@ test('pannello del foglio: nome nel titolo e nel file, statistiche', async ({ pa
 
   // aperto, si aggiorna da solo ogni secondo
   await page.keyboard.press('i');
+  await page.click('#statsBox summary');
   await page.evaluate(() => { document.getElementById('statsTotN').textContent = 'x'; });
   await expect(page.locator('#statsTotN')).toHaveText('2', { timeout: 2500 });
   await page.keyboard.press('Escape');
