@@ -8,7 +8,7 @@ import {
   chooseFolder, deleteForever, duplicateDrawing, emptyTrash, ensureFolder, folderSupported, forgetFolder,
   listDrawings, previewOf, readDrawing, renameDrawing, restoreDrawing, trashDrawing,
 } from './folder.js';
-import { clearBoard } from './history.js';
+import { newBoard } from './history.js';
 import { fileNameOf, setName } from './sheet-info.js';
 import { S } from './state.js';
 import { scheduleSave } from './storage.js';
@@ -190,9 +190,7 @@ async function act(action, name) {
       if (await loadFile(await readDrawing(name), true)) { forgetFileHandle(); closeGallery(); }
     } else if (action === 'new') {
       if (!await confirmLeave()) return;
-      if (S.ops.length) clearBoard();
-      else setName('');
-      forgetFile();
+      newBoard();
       S.dirty = false;
       scheduleSave();
       closeGallery();

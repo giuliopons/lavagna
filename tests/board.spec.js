@@ -658,6 +658,27 @@ test('cartella dei disegni: salva, galleria, conflitti, rinomina, duplica, cesti
   await page.click('.ask button:has-text("Non salvare")');
   await expect(page).toHaveTitle('Primo (2) – Lavagna a mano libera');
 
+  // il foglio aperto ha una storia nuova: Annulla non torna al foglio di prima
+  await expect(page.locator('#undo')).toBeDisabled();
+  await line(page, 200, 500, 500, 500);
+  await page.keyboard.press('Control+z');
+  await expect(page.locator('#undo')).toBeDisabled();
+  await page.keyboard.press('Control+z');
+  await expect(page).toHaveTitle('Primo (2) – Lavagna a mano libera');
+  expect(await ink(page, 200, 455, 300, 10)).toBe(0);
+
+  // anche Nuovo foglio parte con la storia vuota
+  await page.keyboard.press('Control+o');
+  await page.locator('#gallery .gal-new .gal-open').click();
+  await page.click('.ask button:has-text("Non salvare")');
+  await expect(page.locator('#gallery')).toBeHidden();
+  await expect(page.locator('#undo')).toBeDisabled();
+  await line(page, 200, 500, 500, 500);
+  await page.keyboard.press('Control+z');
+  await page.keyboard.press('Control+z');
+  await expect(page.locator('#undo')).toBeDisabled();
+  await expect(page).toHaveTitle(/^Disegno /);
+
   // rinomina, duplica, cestino
   await page.keyboard.press('Control+o');
   await cardAct('Primo', 'rename');
@@ -766,10 +787,12 @@ test('salva e apri: il file conserva tutto, anche lo zoom', async ({ page }, inf
   await expect(page.locator('#zoomVal')).toHaveText('200%');
   const shown = await ink(page, 0, 60, 1280, 620);
   expect(shown).toBeGreaterThan(5000);
+  // la storia riparte dal file aperto: Annulla non torna al foglio vuoto di prima
+  await expect(page.locator('#undo')).toBeDisabled();
   await page.keyboard.press('Control+z');
   await page.waitForTimeout(250);
-  await expect(page.locator('#hint')).toBeVisible(); // il foglio di prima era vuoto
-  await expect(page.locator('.layer canvas')).toHaveCount(0);
+  await expect(page.locator('#hint')).toBeHidden();
+  expect(await ink(page, 0, 60, 1280, 620)).toBe(shown);
 
   const bad = info.outputPath('sbagliato.json');
   writeFileSync(bad, '{"a":1}');
@@ -866,14 +889,17 @@ test('pannello del foglio: nome nel titolo e nel file, statistiche', async ({ pa
   await download.saveAs(file);
   expect(JSON.parse(readFileSync(file, 'utf8')).name).toBe('Riunione: piano');
 
-  // aprendo un file il nome viene dal file; Annulla lo ripristina
+  // aprendo un file il nome viene dal file; la storia riparte, Annulla non torna al foglio di prima
   await page.setInputFiles('#fileInput', file);
   await page.waitForTimeout(300);
   await expect(page.locator('#sheetName')).toHaveValue('Lezione 3');
   await expect(page).toHaveTitle('Lezione 3 – Lavagna a mano libera');
+  await expect(page.locator('#undo')).toBeDisabled();
   await page.keyboard.press('Control+z');
   await page.waitForTimeout(100);
-  await expect(page.locator('#sheetName')).toHaveValue('Riunione: piano');
+  await expect(page.locator('#sheetName')).toHaveValue('Lezione 3');
+  await page.fill('#sheetName', 'Riunione: piano');
+  await page.locator('#sheetName').blur();
 
   // il nome torna dopo una ricarica
   await page.waitForTimeout(1500);

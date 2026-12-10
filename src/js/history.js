@@ -11,10 +11,12 @@ import { scheduleSave } from './storage.js';
 import { commitEdit } from './text-editor.js';
 import { toast } from './toast.js';
 import { syncButtons } from './tray.js';
-import { setView } from './view.js';
 
 // ogni modifica annullabile passa da qui: il foglio ha modifiche non salvate nella cartella
 export function record(h) { S.dirty = true; S.undoStack.push(h); S.redoStack.length = 0; if (S.undoStack.length > 500) S.undoStack.shift(); }
+
+// un foglio aperto o nuovo ha una storia sua: Annulla non deve tornare al foglio di prima
+export function resetHistory() { S.undoStack.length = 0; S.redoStack.length = 0; syncButtons(); }
 
 function apply(h, undoing) {
   switch (h.t) {
@@ -60,11 +62,6 @@ function apply(h, undoing) {
       else for (let k = h.items.length - 1; k >= 0; k--) S.ops.splice(h.items[k].i, 1);
       refreshMany(h.items.map(it => it.op.bb));
       break;
-    case 'load':
-      S.ops = undoing ? h.a : h.b;
-      { const v = undoing ? h.pa : h.pb; setView(v.x, v.y, v.z); }
-      if (h.nb) setName(undoing ? h.na : h.nb);
-      break;
     case 'clear':
       S.ops = undoing ? h.ops : [];
       setName(undoing ? h.name : '');
@@ -106,6 +103,19 @@ export function clearBoard() {
   dropTiles();
   afterChange();
   toast('Foglio pulito. Annulla per riprenderlo.');
+}
+
+// Nuovo foglio (dalla galleria): vuoto, nome automatico, nessun file collegato e storia nuova
+export function newBoard() {
+  commitEdit();
+  commitPlace();
+  clearSel();
+  S.ops = [];
+  setName('');
+  forgetFile();
+  dropTiles();
+  resetHistory();
+  afterChange();
 }
 
 export function afterChange() { S.dirty = true; updateHint(); syncButtons(); scheduleSave(); updatePanelSoon(); }

@@ -4,7 +4,7 @@ import { $ } from './dom.js';
 import { ask } from './dialog.js';
 import { ensureFolder, fileExists, uniqueName, writeDrawing } from './folder.js';
 import { openGallery } from './gallery.js';
-import { afterChange, record } from './history.js';
+import { afterChange, resetHistory } from './history.js';
 import { commitPlace, startPlace } from './images.js';
 import { normalizeOps } from './objects.js';
 import { makePreview } from './preview.js';
@@ -206,14 +206,14 @@ export async function loadFile(file, fromFolder = false) {
   }
   clearSel();
   const b = normalizeOps(list);
-  record({ t: 'load', a: S.ops, b, pa: { ...pan, z: S.zoom }, pb: savedPan, na: S.name, nb: name });
   S.ops = b;
+  resetHistory();
   setName(name);
   setView(savedPan.x, savedPan.y, savedPan.z);
   afterChange();
   S.folderFile = fromFolder ? file.name : null;
   S.dirty = !fromFolder;
-  toast('Aperto ' + baseName(file.name) + '. Annulla per tornare al foglio di prima.');
+  toast('Aperto ' + baseName(file.name) + '.');
   return true;
 }
 
