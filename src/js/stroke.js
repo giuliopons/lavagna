@@ -1,5 +1,7 @@
 // Geometria del tratto: curve tra i punti medi. Stesso codice dal vivo e in ridisegno.
 
+import { hlBlend, inkColor } from './state.js';
+
 /* Rettangoli ruotati: testi e immagini ruotano di r radianti attorno all'angolo in alto a sinistra (x, y) */
 export function boxBB(x, y, w, h, r, pad) {
   if (!r) return [x - pad, y - pad, x + w + pad, y + h + pad];
@@ -55,10 +57,10 @@ export function drawShape(ctx, op) {
   const path = shapePath(op);
   ctx.save();
   if (op.a != null) ctx.globalAlpha = op.a;
-  if (op.mul) ctx.globalCompositeOperation = 'multiply';
-  if (op.c) { ctx.fillStyle = op.c; ctx.fill(path, op.fr || 'nonzero'); }
+  if (op.mul) ctx.globalCompositeOperation = hlBlend();
+  if (op.c) { ctx.fillStyle = inkColor(op.c); ctx.fill(path, op.fr || 'nonzero'); }
   if (op.sc) {
-    ctx.strokeStyle = op.sc;
+    ctx.strokeStyle = inkColor(op.sc);
     ctx.lineWidth = op.sw;
     ctx.lineCap = CAPS[op.lc || 0];
     ctx.lineJoin = JOINS[op.lj || 0];
@@ -70,7 +72,7 @@ export function drawShape(ctx, op) {
 export function styleCtx(ctx, op) {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.strokeStyle = ctx.fillStyle = op.k === 'er' ? '#000' : op.c;
+  ctx.strokeStyle = ctx.fillStyle = op.k === 'er' ? '#000' : inkColor(op.c);
 }
 
 export function drawDot(ctx, a) {

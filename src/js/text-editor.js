@@ -5,7 +5,7 @@ import { afterChange, record, updateHint } from './history.js';
 import { toWorld } from './input.js';
 import { forTiles, paint, refresh } from './layers.js';
 import { inBox, shiftOp } from './objects.js';
-import { S, tools } from './state.js';
+import { S, inkColor, tools } from './state.js';
 import { scheduleSave } from './storage.js';
 import { lineH, textBB, textWidth } from './text-render.js';
 import { syncButtons, syncTool } from './tray.js';
@@ -62,7 +62,7 @@ export function textDrag(e) {
     const d = document.createElement('div');
     d.id = 'textGhost';
     d.textContent = op.t;
-    d.style.color = op.c;
+    d.style.color = inkColor(op.c);
     d.style.fontSize = op.s + 'px';
     d.style.lineHeight = lineH(op.s) + 'px';
     d.style.transformOrigin = '0 0';
@@ -151,7 +151,7 @@ export function styleEditor() {
   if (!S.edit) return;
   const { c, s } = tools.tx;
   const st = S.edit.el.style;
-  st.color = c; st.caretColor = c;
+  st.color = st.caretColor = inkColor(c);
   st.fontSize = s + 'px';
   st.lineHeight = lineH(s) + 'px';
   sizeEditor();

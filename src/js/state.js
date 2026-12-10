@@ -8,6 +8,17 @@ export const DOT = 28;  // passo della griglia
 
 export const INK = ['#16191d', '#1f5fd6', '#d62f2f', '#14853f', '#e8730c', '#7a3fc4'];
 
+// Sulla lavagna nera il nero si vede bianco: nel file il colore resta quello scelto
+const BLACKS = new Set([INK[0], '#000000', '#000']);
+export const PAPER_INK = '#f4f6f8';
+export const DARK_PAPER = '#121417';  // fondo della lavagna nera, come --paper in body.dark
+export const inkColor = c => S.dark && BLACKS.has(c) ? PAPER_INK : c;
+
+// L'evidenziatore si fonde con il fondo con multiply sulla carta bianca. Sul nero nessuna fusione fa lo stesso
+// (screen schiarisce l'inchiostro sotto fino al bianco): lì è un velo normale, trasparente al grado HL_DARK_ALPHA
+export const hlBlend = () => S.dark ? 'source-over' : 'multiply';
+export const HL_DARK_ALPHA = .5;  // come opacity di #liveHl in body.dark
+
 export const MARK = ['#ffe94d', '#a5f06a', '#ffa3d1', '#7fe3f5', '#ffc266'];
 
 export const FONT = '"Familjen Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif';
@@ -38,6 +49,8 @@ S.shareUrl = typeof prefs.shareUrl === 'string' ? prefs.shareUrl : '';  // indir
 S.shareTtl = ['1h', '1d', '7d'].includes(prefs.shareTtl) ? prefs.shareTtl : '1d';  // quanto resta sul server un disegno condiviso
 
 S.ops = [];  // tutto ciò che è sul foglio, in ordine
+
+S.dark = false;  // lavagna nera: vale per il foglio corrente e si salva nel file (theme.js)
 
 S.folder = null;      // cartella dei disegni: { handle, ok }, ok = permesso concesso
 S.folderFile = null;  // nome del file della cartella aperto sul foglio

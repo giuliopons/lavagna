@@ -1131,3 +1131,71 @@ test('due dita sul telefono: allargandole si ingrandisce attorno al punto tra le
   expect(await ink(page, 670, 374, 30, 12)).toBe(0);
   noErrors(errors);
 });
+
+test('lavagna nera: fondo scuro, nero che si vede bianco, salvata nel file', async ({ page }, info) => {
+  const errors = await openBoard(page);
+  await line(page, 200, 200, 600, 200);
+  const light = async (x, y) => (await pixel(page, x, y)).every(v => v > 200);
+  const dark = async (x, y) => (await pixel(page, x, y)).every(v => v < 40);
+  expect(await ink(page, 200, 190, 400, 20)).toBeGreaterThan(300);
+  // l'interruttore nel pannello
+  await page.keyboard.press('i');
+  await page.click('label[for=darkBoard]');
+  await expect(page.locator('#darkBoard')).toBeChecked();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(250);
+  await expect(page.locator('body')).toHaveClass(/dark/);
+  expect(await dark(300, 400)).toBe(true);
+  expect(await light(400, 200)).toBe(true);    // il tratto nero ora è bianco
+  // un tratto nuovo con il nero della tavolozza è bianco anche lui
+  await line(page, 200, 300, 600, 300);
+  expect(await light(400, 300)).toBe(true);
+  // un tratto rosso, poi l'evidenziatore sopra a entrambi: velo giallo trasparente
+  await page.locator('.swatch').nth(2).click();
+  await line(page, 200, 340, 600, 340);
+  await page.keyboard.press('e');
+  await page.mouse.move(400, 290); await page.mouse.down(); await page.mouse.move(400, 350, { steps: 8 }); await page.mouse.up();
+  await page.waitForTimeout(80);
+  const [r, g, b] = await pixel(page, 400, 320);     // fondo evidenziato: giallo scuro
+  expect(r).toBeGreaterThan(100);
+  expect(g).toBeGreaterThan(90);
+  expect(b).toBeLessThan(70);
+  const [wr, wg] = await pixel(page, 400, 300);      // la scrittura bianca resta chiara
+  expect(Math.min(wr, wg)).toBeGreaterThan(220);
+  const [rr, rg] = await pixel(page, 400, 340);      // il rosso resta rosso-arancio, non diventa bianco
+  expect(rr).toBeGreaterThan(200);
+  expect(rg).toBeLessThan(170);
+  // la gomma lascia vedere il fondo nero
+  await page.keyboard.press('g');
+  await line(page, 400, 160, 400, 240);
+  expect(await dark(400, 200)).toBe(true);
+
+  // nel file: dark e il colore originale
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#save')]);
+  const file = info.outputPath('nera.json');
+  await download.saveAs(file);
+  const saved = JSON.parse(readFileSync(file, 'utf8'));
+  expect(saved.dark).toBe(true);
+  expect(saved.ops.find(o => o.k === 'pen').c).toBe('#16191d');
+
+  // il salvataggio automatico la conserva dopo un ricaricamento
+  await page.waitForTimeout(1500);
+  await page.reload();
+  await page.waitForTimeout(400);
+  await expect(page.locator('body')).toHaveClass(/dark/);
+  expect(await light(300, 300)).toBe(true);
+
+  // un file senza dark torna bianco
+  delete saved.dark;
+  const plain = info.outputPath('bianca.json');
+  writeFileSync(plain, JSON.stringify(saved));
+  await page.setInputFiles('#fileInput', plain);
+  await page.waitForTimeout(350);
+  await expect(page.locator('body')).not.toHaveClass(/dark/);
+  await page.keyboard.press('i');
+  await expect(page.locator('#darkBoard')).not.toBeChecked();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(250);
+  expect(await ink(page, 200, 290, 400, 20)).toBeGreaterThan(300);
+  noErrors(errors);
+});

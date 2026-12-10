@@ -241,6 +241,8 @@ if (isset($doc['preview'])) {
 $clean['app'] = APP_ID;
 $clean['version'] = isNum($doc['version'] ?? null) ? (int)$doc['version'] : 1;
 $clean['name'] = $name;
+// lavagna nera: facoltativo, solo il valore true
+if (($doc['dark'] ?? null) === true) $clean['dark'] = true;
 $pan = $doc['pan'] ?? [];
 $clean['pan'] = ['x' => isNum($pan['x'] ?? null) ? $pan['x'] : 0, 'y' => isNum($pan['y'] ?? null) ? $pan['y'] : 0];
 $clean['zoom'] = isNum($doc['zoom'] ?? null) ? $doc['zoom'] : 1;

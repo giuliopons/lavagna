@@ -9,6 +9,7 @@ import { setName, updatePanelSoon } from './sheet-info.js';
 import { S } from './state.js';
 import { scheduleSave } from './storage.js';
 import { commitEdit } from './text-editor.js';
+import { setDark } from './theme.js';
 import { toast } from './toast.js';
 import { syncButtons } from './tray.js';
 
@@ -113,6 +114,7 @@ export function newBoard() {
   S.ops = [];
   setName('');
   forgetFile();
+  setDark(false);
   dropTiles();
   resetHistory();
   afterChange();

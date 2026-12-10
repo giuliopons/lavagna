@@ -2,9 +2,11 @@
 
 import { $, board, dots } from './dom.js';
 import { plainOp } from './file.js';
+import { afterChange } from './history.js';
 import { SHARE_TTLS, defaultEndpoint } from './share.js';
 import { S, savePrefs } from './state.js';
 import { scheduleSave } from './storage.js';
+import { setDark } from './theme.js';
 import { toast } from './toast.js';
 
 const APP_TITLE = 'Lavagna a mano libera';
@@ -152,6 +154,8 @@ export function initSheetInfo() {
     dots.hidden = !S.showDots;
     savePrefs();
   });
+  // lavagna nera: vale per il foglio corrente, si salva nel file e non nelle preferenze
+  $('darkBoard').addEventListener('change', e => { setDark(e.target.checked); afterChange(); });
   // condivisione: durata dei link e indirizzo del servizio, nelle preferenze
   const ttl = $('shareTtl');
   for (const [k, label] of Object.entries(SHARE_TTLS)) ttl.add(new Option(label, k, false, k === S.shareTtl));

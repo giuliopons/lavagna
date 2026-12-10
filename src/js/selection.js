@@ -172,7 +172,7 @@ function startFloat() {
   for (const o of S.sel.ops) paint(fake, o);
   for (const o of S.sel.ops) o.hidden = true;
   refresh(bb);
-  if (S.sel.ops.every(o => o.k === 'hl' || o.mul)) c.style.mixBlendMode = 'multiply';
+  if (!S.dark && S.sel.ops.every(o => o.k === 'hl' || o.mul)) c.style.mixBlendMode = 'multiply';
   world.appendChild(c);
   return c;
 }

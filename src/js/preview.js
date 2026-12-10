@@ -1,7 +1,7 @@
 // Anteprima del foglio per la galleria: tutto il disegno in piccolo, su carta bianca.
 
 import { paint } from './layers.js';
-import { S } from './state.js';
+import { DARK_PAPER, S } from './state.js';
 
 export const PREVIEW_W = 360, PREVIEW_H = 225;
 
@@ -24,7 +24,7 @@ export function makePreview(ops = S.ops) {
   const c = document.createElement('canvas');
   c.width = PREVIEW_W; c.height = PREVIEW_H;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#fff';
+  ctx.fillStyle = S.dark ? DARK_PAPER : '#fff';
   ctx.fillRect(0, 0, c.width, c.height);
   ctx.setTransform(scale, 0, 0, scale, -area[0] * scale, -area[1] * scale);
   const tmp = document.createElement('canvas');

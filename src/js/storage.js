@@ -5,6 +5,7 @@ import { repaintAll } from './layers.js';
 import { normalizeOps } from './objects.js';
 import { setName, updatePanelSoon } from './sheet-info.js';
 import { S, pan } from './state.js';
+import { setDark } from './theme.js';
 import { syncButtons } from './tray.js';
 import { setView } from './view.js';
 
@@ -61,7 +62,7 @@ export async function save() {
   try {
     const d = await db();
     d.transaction('doc', 'readwrite').objectStore('doc').put({
-      ops: S.ops.map(({ bmp, ...o }) => o), pan: { ...pan }, zoom: S.zoom, name: S.name,
+      ops: S.ops.map(({ bmp, ...o }) => o), pan: { ...pan }, zoom: S.zoom, name: S.name, dark: S.dark,
       folderFile: S.folderFile, dirty: S.dirty,
     }, 'main');
   } catch {}
@@ -80,6 +81,7 @@ export async function restore() {
     }));
     if (S.ops.length) return;
     S.ops = normalizeOps(loaded.filter(o => !o.bad));
+    setDark(data.dark === true);
     if (data.pan) setView(data.pan.x, data.pan.y, data.zoom);
     repaintAll();
     updateHint();

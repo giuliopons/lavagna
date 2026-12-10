@@ -3,7 +3,7 @@
 
 import { $ } from './dom.js';
 import { updatePanelSoon } from './sheet-info.js';
-import { S, T, pan } from './state.js';
+import { HL_DARK_ALPHA, S, T, hlBlend, pan } from './state.js';
 import { drawShape, drawStroke } from './stroke.js';
 import { drawText } from './text-render.js';
 
@@ -101,7 +101,8 @@ export function paint(t, op) {
   }
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.globalCompositeOperation = op.k === 'hl' || op.mul ? 'multiply' : 'source-over';
+  ctx.globalCompositeOperation = op.k === 'hl' || op.mul ? hlBlend() : 'source-over';
+  if (S.dark && op.k === 'hl') ctx.globalAlpha = HL_DARK_ALPHA;
   ctx.drawImage(c, px0, py0, w, h, px0, py0, w, h);
   ctx.restore();
 }

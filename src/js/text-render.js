@@ -1,6 +1,6 @@
 // Misura e disegno del testo sul canvas.
 
-import { FONT } from './state.js';
+import { FONT, inkColor } from './state.js';
 import { boxBB } from './stroke.js';
 
 const textFont = s => `500 ${s}px ${FONT}`;
@@ -33,7 +33,7 @@ export function textBB(op) {
 
 export function drawText(ctx, op) {
   ctx.font = textFont(op.s);
-  ctx.fillStyle = op.c;
+  ctx.fillStyle = inkColor(op.c);
   ctx.textBaseline = 'alphabetic';
   const base = textMetrics(op.s).base;
   let x = op.x, y = op.y;

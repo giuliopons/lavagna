@@ -15,6 +15,7 @@ import { scheduleSave } from './storage.js';
 import { fileName, setName } from './sheet-info.js';
 import { commitEdit } from './text-editor.js';
 import { textBB } from './text-render.js';
+import { setDark } from './theme.js';
 import { toast } from './toast.js';
 import { setView } from './view.js';
 
@@ -68,7 +69,7 @@ export async function docBlob() {
   const version = S.ops.some(o => o.k === 'sh' || o.k === 'da' || o.r) ? 2 : 1;
   // l'anteprima va per prima: la galleria legge solo l'inizio del file. Le versioni vecchie la ignorano
   const preview = makePreview();
-  const doc = { ...(preview ? { preview } : {}), app: FILE_APP, version, name: S.name, pan: { ...pan }, zoom: S.zoom, ops: list };
+  const doc = { ...(preview ? { preview } : {}), app: FILE_APP, version, name: S.name, ...(S.dark ? { dark: true } : {}), pan: { ...pan }, zoom: S.zoom, ops: list };
   return new Blob([JSON.stringify(doc)], { type: 'application/json' });
 }
 
@@ -216,6 +217,7 @@ export async function loadDoc(data, name, folderFile = null) {
   clearSel();
   const b = normalizeOps(list);
   S.ops = b;
+  setDark(data.dark === true);
   resetHistory();
   setName(name);
   setView(savedPan.x, savedPan.y, savedPan.z);

@@ -7,7 +7,7 @@ import { commitPlace } from './images.js';
 import { styleRing } from './input.js';
 import { makeInk } from './live.js';
 import { clearSel } from './selection.js';
-import { INK, MARK, S, savePrefs, tools } from './state.js';
+import { INK, MARK, S, inkColor, savePrefs, tools } from './state.js';
 import { commitEdit, styleEditor } from './text-editor.js';
 
 const colorsEl = $('colors');
@@ -58,7 +58,7 @@ function buildSwatches() {
     b.setAttribute('role', 'radio');
     b.setAttribute('aria-checked', c === set.c);
     b.setAttribute('aria-label', 'Colore ' + c);
-    b.style.backgroundColor = c;
+    b.style.backgroundColor = inkColor(c);
     b.addEventListener('click', () => setColor(c));
     colorsEl.appendChild(b);
   });
@@ -96,7 +96,7 @@ function syncSize() {
   sizeVal.textContent = set.s + ' px';
   const d = Math.min(30, S.tool === 'tx' ? set.s * .5 : set.s);
   sizeDot.style.width = sizeDot.style.height = Math.max(2, d) + 'px';
-  sizeDot.style.backgroundColor = S.tool === 'er' ? 'transparent' : set.c;
+  sizeDot.style.backgroundColor = S.tool === 'er' ? 'transparent' : inkColor(set.c);
   sizeDot.style.boxShadow = S.tool === 'er' ? 'inset 0 0 0 1.5px #e8ecf1' : '';
 }
 

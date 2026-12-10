@@ -167,6 +167,15 @@ test.describe.serial('share.php', () => {
     expect((await post(request, JSON.stringify(sample()), '1h')).status()).toBe(200);
   });
 
+  test('la lavagna nera passa solo come true', async ({ request }) => {
+    for (const [dark, keep] of [[true, true], ['true', false], [1, false]]) {
+      const j = await (await post(request, JSON.stringify(sample({ dark })))).json();
+      const back = await (await request.get(`${PHP}/api/share.php?id=${j.id}`)).json();
+      expect('dark' in back).toBe(keep);
+      if (keep) expect(back.dark).toBe(true);
+    }
+  });
+
   test('rifiuta tutto ciò che non è un disegno, senza scrivere nulla', async ({ request }) => {
     config("$CONFIG['MAX_BYTES'] = 1024 * 1024;");
     const before = stored().length;
